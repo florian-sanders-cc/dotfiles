@@ -111,7 +111,6 @@ in
       ./waybar.nix
       ./yazi.nix
       ./zed.nix
-      ./zellij.nix
       ./zoxide.nix
       ./zsh.nix
     ];

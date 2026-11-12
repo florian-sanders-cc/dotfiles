@@ -76,26 +76,6 @@ in
         alias upd-pro = do { nix flake update --flake '/home/flo-pro/.config/nixos-config' } and { nixos-rebuild switch --upgrade --flake '/home/flo-pro/.config/nixos-config#pro' --sudo }
         alias ww = cd /home/flo-pro/Projects/
 
-        def start_zellij [] {
-          if 'ZELLIJ' not-in ($env | columns) {
-            if 'ZELLIJ_AUTO_ATTACH' in ($env | columns) and $env.ZELLIJ_AUTO_ATTACH == 'true' {
-              zellij attach -c
-            } else {
-              zellij
-            }
-
-            if 'ZELLIJ_AUTO_EXIT' in ($env | columns) and $env.ZELLIJ_AUTO_EXIT == 'true' {
-              exit
-            }
-          }
-        }
-
-        if (
-          ($env.TERM == "alacritty" or $env.TERM == "foot")
-        ) {
-          start_zellij
-        }
-
         def --env y [...args] {
             let tmp = (mktemp -t "yazi-cwd.XXXXXX")
             yazi ...$args --cwd-file $tmp

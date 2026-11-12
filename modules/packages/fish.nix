@@ -187,19 +187,6 @@
                                       rm -f -- "$tmp"
                                   end
 
-                                  function auto_start_zellij
-                                      if test "$TERM" = "alacritty"
-                                        or test "$TERM" = "foot" 
-                                          if not set -q ZELLIJ
-                                              if command -v zellij > /dev/null
-                                                  exec zellij
-                                              end
-                                          end
-                                      end
-                                  end
-
-                                  auto_start_zellij
-
                                   # Alt-H: Run current command with --help, then restore command
                                   function __fish_help_command
                                       set -l cmd (commandline)
