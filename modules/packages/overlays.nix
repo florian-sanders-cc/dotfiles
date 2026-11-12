@@ -57,8 +57,6 @@
 
       zed-preview = prev.callPackage ./zed-preview.nix { };
 
-      pi-handoff = prev.callPackage ./pi-handoff.nix { };
-
       # Paired versions (see the herdr-pr input in flake.nix): the desktop package
       # bakes in ${herdr-core}/bin, so callPackage resolves herdr-core from `final`.
       herdr-core = final.callPackage "${inputs.herdr-pr}/pkgs/by-name/he/herdr-core/package.nix" { };
