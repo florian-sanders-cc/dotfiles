@@ -27,6 +27,15 @@ let
     vtsls
   ];
 
+  yaziPicker = pkgs.writeShellApplication {
+    name = "mitos-yazi";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.yazi
+    ];
+    text = builtins.readFile ../../dotfiles/mitos/yazi-picker.bash;
+  };
+
   # No home-manager module for mitos, so wrap the binary by hand:
   # `ms` sees the servers above on its PATH, the rest of the system does not.
   mitos-wrapped = pkgs.symlinkJoin {
@@ -35,11 +44,16 @@ let
     buildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/ms --prefix PATH : ${lib.makeBinPath lspServers}
+      wrapProgram $out/bin/ms --prefix PATH : ${lib.makeBinPath (lspServers ++ [ yaziPicker ])}
     '';
   };
 in
 {
   home.packages = [ mitos-wrapped ];
+  home.sessionVariables = {
+    EDITOR = "ms";
+    VISUAL = "ms";
+  };
 
   xdg.configFile."mitos/config.toml".source = ../../dotfiles/mitos/config.toml;
   xdg.configFile."mitos/languages.toml".source = ../../dotfiles/mitos/languages.toml;

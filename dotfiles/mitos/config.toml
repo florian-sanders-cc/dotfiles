@@ -56,15 +56,9 @@ show = "never"
 "C-m" = "save_selection"
 A-x = "extend_to_line_bounds"
 X = ["extend_line_up", "extend_to_line_bounds"]
-space.e = [
-	':sh rm -f /tmp/unique-ca1ea106',
-	':insert-output yazi "%{buffer_name}" --chooser-file=/tmp/unique-ca1ea106',
-	':sh printf "\x1b[?1049h\x1b[?2004h" > /dev/tty',
-	':open %sh{cat /tmp/unique-ca1ea106}',
-	':redraw',
-	':set mouse false',
-  ':set mouse true',
-]
+# Mitos releases and restores the terminal around the Yazi chooser.
+space.e = ':open %sh_interactive{mitos-yazi}'
+
 [keys.normal.g]
 D = ["split_vertical", "jump_view_up", "goto_definition"]
 

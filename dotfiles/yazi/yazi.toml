@@ -17,6 +17,7 @@ cache_dir  = ""
 
 [opener]
 edit = [
+  { run = 'ms "$@"', desc = "Edit with Mitos", block = true, for = "unix" },
   { run = 'nvim "$@"', desc = "Edit with Neovim", block = true, for = "unix" },
   { run = 'zeditor "$@"', desc = "Edit with Zed", block = true, for = "unix" },
   { run = 'hx "$@"', desc = "Edit with Helix", block = true, for = "unix" },
