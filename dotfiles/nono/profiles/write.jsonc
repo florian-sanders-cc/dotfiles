@@ -1,0 +1,98 @@
+// write: read-write project, LLM-provider network allowlist only.
+// Usage: nono run --profile write --allow-cwd -- <cmd>   (pi-write wraps this)
+//
+// Kept self-contained (no shared base) on purpose: the filesystem block is
+// duplicated in plan.jsonc — keep the two in sync when editing.
+{
+  "$schema": "https://raw.githubusercontent.com/nolabs-ai/nono/refs/heads/main/crates/nono-cli/data/nono-profile.schema.json",
+  "extends": "default",
+  "meta": {
+    "name": "write",
+    "description": "Read-write project; LLM-provider network allowlist"
+  },
+  "groups": { "include": ["nix_runtime", "git_config"] },
+  "security": { "capability_elevation": false },
+  // Includes .git/.jj: pi-write runs repo-audit afterwards for planted hooks.
+  "workdir": { "access": "readwrite" },
+  "filesystem": {
+    // No HOME, ~/.config, ~/.cache, /run/user or host socket grants.
+    // Landlock follows realpaths: granting an agent's state directory does
+    // NOT make its out-of-store configuration symlinks writable.
+    "allow": [
+      "$HOME/.pi/agent",
+      "$HOME/.claude",
+      // Per-profile tool state; never shared with plan (see plan.jsonc).
+      "$HOME/.local/state/agent-sandbox/write"
+    ],
+    "allow_file": ["$HOME/.claude.json"],
+    "read": [
+      "$HOME/.agents/skills",
+      "$HOME/.pi",
+      "$HOME/.pi/agent/agents",
+      "$HOME/.pi/agent/skills",
+      "$HOME/.pi/agent/extensions",
+      "$HOME/.pi/agent/prompts",
+      "$HOME/.claude/skills",
+      "$HOME/.config/nono/profiles",
+      "$HOME/.local/share/mise",
+      "$HOME/.config/mise",
+      "$HOME/.cache/ms-playwright",
+      "$HOME/.config/nvim",
+      "$HOME/.config/mitos"
+    ],
+    "read_file": [
+      "$HOME/.config/AGENTS.md",
+      "$HOME/.pi/agent/APPEND_SYSTEM.md",
+      "$HOME/.pi/agent/settings.json",
+      "$HOME/.pi/agent/keybindings.json"
+    ]
+  },
+  "environment": {
+    "set_vars": {
+      "TMPDIR": "$HOME/.local/state/agent-sandbox/write/tmp",
+      "TMP": "$HOME/.local/state/agent-sandbox/write/tmp",
+      "TEMP": "$HOME/.local/state/agent-sandbox/write/tmp",
+      "XDG_CACHE_HOME": "$HOME/.local/state/agent-sandbox/write/cache",
+      "JITI_FS_CACHE": "false",
+      "PWTEST_DAEMON_SESSION_DIR": "$HOME/.local/state/agent-sandbox/write/pw",
+      "PWTEST_CLI_GLOBAL_CONFIG": "$HOME/.local/state/agent-sandbox/write/pw",
+      "PWTEST_SERVER_REGISTRY": "$HOME/.local/state/agent-sandbox/write/pw",
+      "PWTEST_SOCKETS_DIR": "$HOME/.local/state/agent-sandbox/write/pw/s",
+      "PLAYWRIGHT_MCP_CONFIG": "$HOME/.local/state/agent-sandbox/write/pw/config.json",
+      "PLAYWRIGHT_MCP_OUTPUT_DIR": "$HOME/.local/state/agent-sandbox/write/pw",
+      // Host-side Dockerised Playwright server started with `pw-server`
+      // (functions/pw-server.fish). Keep the port in sync with it.
+      "PLAYWRIGHT_WS_ENDPOINT": "ws://127.0.0.1:59323/"
+    }
+  },
+  "network": {
+    "block": false,
+    // pw-server (host Docker Playwright server). Dial-only; nothing else on
+    // loopback is reachable. Bypass the proxy for the ws:// connection.
+    "connect_port": [59323],
+    "no_proxy": ["127.0.0.1"],
+    "allow_domain": [
+      "api.anthropic.com",
+      "openrouter.ai",
+      "opencode.ai",
+      "api.scaleway.ai",
+      "auth.openai.com",
+      "chatgpt.com",
+      "api.openai.com",
+      // Keep explicit Copilot hosts, not a wildcard or github.com grant.
+      "api.githubcopilot.com",
+      "api.individual.githubcopilot.com",
+      "api.business.githubcopilot.com",
+      "api.enterprise.githubcopilot.com",
+      "api.mistral.ai",
+      // Token refresh only. A plain api.github.com grant would expose the
+      // entire GitHub REST API. Object form enforces method+path via TLS
+      // interception; nono supplies the CA trust bundle to child processes.
+      {
+        "domain": "api.github.com",
+        "endpoints": [{ "method": "GET", "path": "/copilot_internal/**" }]
+      }
+      // Initial provider logins and package installs remain HOST actions.
+    ]
+  }
+}

@@ -11,7 +11,6 @@ in
 {
   home.packages = [
     pkgs.pi-coding-agent
-    pkgs.pi-handoff
   ];
 
   home.file = {
