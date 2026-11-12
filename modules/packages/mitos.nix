@@ -43,7 +43,6 @@ let
     paths = [ pkgs.mitos ];
     buildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
-      wrapProgram $out/bin/ms --prefix PATH : ${lib.makeBinPath lspServers}
       wrapProgram $out/bin/ms --prefix PATH : ${lib.makeBinPath (lspServers ++ [ yaziPicker ])}
     '';
   };
