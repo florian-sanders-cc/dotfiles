@@ -104,7 +104,6 @@ in
       ./nono.nix
       ./opencode.nix
       ./pi.nix
-      ./pw-broker.nix
       ./starship.nix
       ./vscode.nix
       ./warp.nix
