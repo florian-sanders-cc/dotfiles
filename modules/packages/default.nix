@@ -97,6 +97,7 @@ in
       ./fzf.nix
       ./ghostty.nix
       ./git.nix
+      ./herdr.nix
       ./kitty.nix
       ./mise.nix
       ./mitos.nix

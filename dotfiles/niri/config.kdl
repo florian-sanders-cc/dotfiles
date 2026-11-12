@@ -94,8 +94,7 @@ hotkey-overlay {
 binds {
     Mod+Shift+Colon { show-hotkey-overlay; }
 
-    Mod+ampersand { spawn "niri-focus-or-run" "alacritty" "Alacritty"; }
-    Mod+Shift+ampersand { spawn "alacritty"; }
+    Mod+ampersand { spawn "niri-focus-or-run" "herdr-app"; }
     Mod+eacute { spawn "niri-focus-or-run" "firefox"; }
     Mod+Shift+eacute { spawn "firefox"; }
     Mod+quotedbl { spawn "niri-focus-or-run" "chromium"; }
