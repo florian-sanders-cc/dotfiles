@@ -83,7 +83,7 @@ in
     withNodeJs = true;
     withRuby = true;
     withPython3 = true;
-    defaultEditor = true;
+    defaultEditor = false;
     package = pkgs.neovim-nightly;
 
     extraPackages =
