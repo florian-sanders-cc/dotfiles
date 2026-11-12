@@ -60,6 +60,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # herdr-desktop 0.1.15 + herdr-core 0.1.20 from nixpkgs PR #586601 (not merged yet).
+    # Source only: overlays.nix builds the two package.nix files with our nixpkgs.
+    # Drop this input (and the overlay entries) once the PR lands in nixos-unstable.
+    herdr-pr = {
+      url = "github:tophcodes/nixpkgs/502613d8d70bc0b9b2416f58cc7174a792e8ebaa";
+      flake = false;
+    };
+
     # --- Stable channels ---
     # nixpkgs.url = "github:nixos/nixpkgs/nixos-23.11";
     # home-manager.url = "github:nix-community/home-manager/release-23.11";
