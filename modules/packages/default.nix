@@ -59,6 +59,7 @@ let
     handy
     wtype
     playwright-cli
+    pw-server
     nono
     warp-terminal
   ];

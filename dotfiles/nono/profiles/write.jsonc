@@ -1,4 +1,4 @@
-// write: read-write project, LLM-provider network allowlist only.
+// write: read-write project, provider allowlist + all host-loopback TCP ports.
 // Usage: nono run --profile write --allow-cwd -- <cmd>   (pi-write wraps this)
 //
 // Kept self-contained (no shared base) on purpose: the filesystem block is
@@ -8,10 +8,13 @@
   "extends": "default",
   "meta": {
     "name": "write",
-    "description": "Read-write project; LLM-provider network allowlist"
+    "description": "Read-write project; proxy-only providers and trusted host-loopback services"
   },
   "groups": { "include": ["nix_runtime", "git_config"] },
   "security": { "capability_elevation": false },
+  // Port grants alone cannot constrain the destination host. Fail closed if
+  // nono cannot create a proxy-only namespace; never grant raw host TCP ports.
+  "linux": { "isolate": { "network": true } },
   // Includes .git/.jj: pi-write runs repo-audit afterwards for planted hooks.
   "workdir": { "access": "readwrite" },
   "filesystem": {
@@ -36,7 +39,6 @@
       "$HOME/.config/nono/profiles",
       "$HOME/.local/share/mise",
       "$HOME/.config/mise",
-      "$HOME/.cache/ms-playwright",
       "$HOME/.config/nvim",
       "$HOME/.config/mitos"
     ],
@@ -54,24 +56,21 @@
       "TEMP": "$HOME/.local/state/agent-sandbox/write/tmp",
       "XDG_CACHE_HOME": "$HOME/.local/state/agent-sandbox/write/cache",
       "JITI_FS_CACHE": "false",
-      "PWTEST_DAEMON_SESSION_DIR": "$HOME/.local/state/agent-sandbox/write/pw",
-      "PWTEST_CLI_GLOBAL_CONFIG": "$HOME/.local/state/agent-sandbox/write/pw",
-      "PWTEST_SERVER_REGISTRY": "$HOME/.local/state/agent-sandbox/write/pw",
-      "PWTEST_SOCKETS_DIR": "$HOME/.local/state/agent-sandbox/write/pw/s",
+      "PW_CLI_STATE_ROOT": "$HOME/.local/state/agent-sandbox/write/pw",
       "PLAYWRIGHT_MCP_CONFIG": "$HOME/.local/state/agent-sandbox/write/pw/config.json",
-      "PLAYWRIGHT_MCP_OUTPUT_DIR": "$HOME/.local/state/agent-sandbox/write/pw",
-      // Host-side Dockerised Playwright server started with `pw-server`
-      // (functions/pw-server.fish). Keep the port in sync with it.
-      "PLAYWRIGHT_WS_ENDPOINT": "ws://127.0.0.1:59323/"
+      "PW_CLI_REQUIRE_PROXY": "1"
     }
   },
   "network": {
     "block": false,
-    // pw-server (host Docker Playwright server). Dial-only; nothing else on
-    // loopback is reachable. Bypass the proxy for the ws:// connection.
-    "connect_port": [59323],
-    "no_proxy": ["127.0.0.1"],
+    // Trust every TCP service on these host-loopback addresses, including
+    // future listeners. A local relay can bypass the external domain policy.
+    // Brackets keep nono 0.81 from stripping ::1's final segment as a port.
+    // No connect_port/no_proxy: host loopback still goes through the proxy.
     "allow_domain": [
+      "localhost",
+      "127.0.0.1",
+      "[::1]",
       "api.anthropic.com",
       "openrouter.ai",
       "opencode.ai",

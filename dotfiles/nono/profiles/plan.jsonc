@@ -43,7 +43,6 @@
       "$HOME/.config/nono/profiles",
       "$HOME/.local/share/mise",
       "$HOME/.config/mise",
-      "$HOME/.cache/ms-playwright",
       "$HOME/.config/nvim",
       "$HOME/.config/mitos"
     ],
@@ -55,26 +54,21 @@
     ]
   },
   "environment": {
-    // Chromium needs read/write temp; nono's /tmp grant is write-only.
-    // jiti would otherwise cache in /tmp/jiti. Playwright vars keep daemon
-    // registries/sockets/output in this profile's state dir, and point at
-    // the --no-sandbox chromium config written by nono.nix.
+    // Writable CLI temp/cache only; browsers run in Docker. The shared CLI
+    // wrapper scopes daemon/socket/registry/output state by nono invocation,
+    // not just profile, to avoid reusing another session's network rights.
     "set_vars": {
       "TMPDIR": "$HOME/.local/state/agent-sandbox/plan/tmp",
       "TMP": "$HOME/.local/state/agent-sandbox/plan/tmp",
       "TEMP": "$HOME/.local/state/agent-sandbox/plan/tmp",
       "XDG_CACHE_HOME": "$HOME/.local/state/agent-sandbox/plan/cache",
       "JITI_FS_CACHE": "false",
-      "PWTEST_DAEMON_SESSION_DIR": "$HOME/.local/state/agent-sandbox/plan/pw",
-      "PWTEST_CLI_GLOBAL_CONFIG": "$HOME/.local/state/agent-sandbox/plan/pw",
-      "PWTEST_SERVER_REGISTRY": "$HOME/.local/state/agent-sandbox/plan/pw",
-      "PWTEST_SOCKETS_DIR": "$HOME/.local/state/agent-sandbox/plan/pw/s",
+      "PW_CLI_STATE_ROOT": "$HOME/.local/state/agent-sandbox/plan/pw",
       "PLAYWRIGHT_MCP_CONFIG": "$HOME/.local/state/agent-sandbox/plan/pw/config.json",
-      "PLAYWRIGHT_MCP_OUTPUT_DIR": "$HOME/.local/state/agent-sandbox/plan/pw",
-      // Host-side Dockerised Playwright server started with `pw-server`
-      // (functions/pw-server.fish). Keep the port in sync with it.
-      "PLAYWRIGHT_WS_ENDPOINT": "ws://127.0.0.1:59323/"
+      // Plan has unrestricted networking; no policy proxy is required.
+      "PW_CLI_REQUIRE_PROXY": "0"
     }
   },
+  // Includes access to the shared loopback browser-control endpoint (59323).
   "network": { "block": false, "allow_domain": [] }
 }

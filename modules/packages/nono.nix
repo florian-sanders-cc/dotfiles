@@ -10,36 +10,15 @@ let
   nonoDotfiles = "${currentUser.homeDirectory}/.config/nixos-config/dotfiles/nono";
   link = path: config.lib.file.mkOutOfStoreSymlink "${nonoDotfiles}/${path}";
 
-  # chromium-under-Landlock config for playwright-cli, one per profile (the
-  # profiles point PLAYWRIGHT_MCP_CONFIG here). browserName=chromium avoids the
-  # missing Google Chrome channel default; --no-sandbox because chromium's own
-  # sandbox can't initialise under Landlock (nono is the sandbox);
-  # --disable-crash-reporter silences denied crashpad writes.
-  playwrightConfig = builtins.toJSON {
-    browser = {
-      browserName = "chromium";
-      launchOptions.args = [
-        "--no-sandbox"
-        "--disable-crash-reporter"
-      ];
-    };
-  };
+  # Shared package defaults, not sandbox-owned server/version configuration.
+  playwrightConfig = "${pkgs.playwright-cli}/${pkgs.playwright-cli.remoteConfigFile}";
 in
 {
-  # Host-only: no-egress Dockerised Playwright server the sandboxes connect to
-  # (ws://127.0.0.1:59323). Store copy on purpose (immutable: it runs
-  # unsandboxed with docker access). docker itself comes from the system PATH.
-  home.packages = [
-    (pkgs.writeShellApplication {
-      name = "pw-server";
-      runtimeInputs = [
-        pkgs.socat
-        pkgs.coreutils
-        pkgs.findutils
-        pkgs.gnused
-      ];
-      text = builtins.readFile ../../dotfiles/nono/pw-server.bash;
-    })
+  assertions = [
+    {
+      assertion = lib.versionAtLeast pkgs.nono.version "0.81.0";
+      message = "The write profile requires nono >= 0.81.0 for proxy-only network namespaces; do not fall back to raw TCP port grants.";
+    }
   ];
 
   home.file = {
@@ -56,8 +35,8 @@ in
     ".config/fish/functions/pi-write.fish".source = link "functions/pi-write.fish";
     ".config/fish/functions/repo-audit.fish".source = link "functions/repo-audit.fish";
 
-    ".local/state/agent-sandbox/plan/pw/config.json".text = playwrightConfig;
-    ".local/state/agent-sandbox/write/pw/config.json".text = playwrightConfig;
+    ".local/state/agent-sandbox/plan/pw/config.json".source = playwrightConfig;
+    ".local/state/agent-sandbox/write/pw/config.json".source = playwrightConfig;
   };
 
   # nono skips grants for nonexistent paths, so every granted state dir must
@@ -65,7 +44,9 @@ in
   home.activation.nonoStateDirs = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run mkdir -p \
       "$HOME/.local/state/agent-sandbox/plan/tmp" "$HOME/.local/state/agent-sandbox/plan/cache" \
+      "$HOME/.local/state/agent-sandbox/plan/pw/s" \
       "$HOME/.local/state/agent-sandbox/write/tmp" "$HOME/.local/state/agent-sandbox/write/cache" \
+      "$HOME/.local/state/agent-sandbox/write/pw/s" \
       "$HOME/.pi/agent" "$HOME/.claude"
   '';
 }

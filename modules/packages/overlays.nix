@@ -53,7 +53,8 @@
 
       niri-focus-or-run = prev.callPackage ./niri-focus-or-run.nix { };
 
-      playwright-cli = prev.callPackage ./playwright-cli.nix { };
+      playwright-cli = final.callPackage ./playwright/cli.nix { };
+      pw-server = final.callPackage ./playwright/server.nix { };
 
       zed-preview = prev.callPackage ./zed-preview.nix { };
 
