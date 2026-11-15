@@ -61,7 +61,7 @@ let
     playwright-cli
     pw-server
     nono
-    warp-terminal
+    tuicr
   ];
   proPackages = with pkgs; [
     # jetbrains.webstorm
