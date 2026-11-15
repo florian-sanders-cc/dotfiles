@@ -13,6 +13,10 @@ Do not use nominal style sentences.
 Only add comments to explain things that are not already visbile by looking at the code.
 Keep comments very short, no technical jargon, active voice.
 
+## Codemods
+
+Never use python, use Node.js if you need a scripting language, or rust if you need a binary.
+
 ## Interaction Style
 
 Ask exactly one question per turn, then wait for the answer before asking the next.
