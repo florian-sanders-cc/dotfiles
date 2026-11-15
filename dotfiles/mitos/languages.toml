@@ -1,16 +1,66 @@
+# Saves apply ESLint fixes before formatting with Prettier.
+# Mitos currently asks the first code-action-capable server on save, so ESLint
+# must precede tsgo; tsgo still provides TypeScript/JavaScript language features.
+
 [[language]]
 name = "typescript"
-language-servers = ["tsgo", "eslint"]
+language-servers = ["eslint", "tsgo"]
+auto-format = true
 code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
 
 [[language]]
 name = "javascript"
-language-servers = [{ name = "tsgo" }, "eslint"]
-code-actions-on-save = ["source.fixAll.eslint"]
+language-servers = ["eslint", "tsgo"]
 auto-format = true
+code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
 
-[language.formatter]
-command = "prettier"
+[[language]]
+name = "tsx"
+language-servers = ["eslint", "tsgo"]
+auto-format = true
+code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
+
+[[language]]
+name = "jsx"
+language-servers = ["eslint", "tsgo"]
+auto-format = true
+code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
+
+# Other web/document formats use Prettier without ESLint save actions.
+
+[[language]]
+name = "json"
+auto-format = true
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
+
+[[language]]
+name = "jsonc"
+auto-format = true
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
+
+[[language]]
+name = "css"
+auto-format = true
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
+
+[[language]]
+name = "scss"
+auto-format = true
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
+
+[[language]]
+name = "yaml"
+auto-format = true
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
+
+[[language]]
+name = "markdown"
+auto-format = true
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
 
 [[language]]
 name = "nix"
@@ -32,6 +82,8 @@ unit = "  "
 [[language]]
 name = "html"
 language-servers = ["wc-language-server", "vscode-html-language-server"]
+auto-format = true
+formatter = { command = "prettier", args = ["--stdin-filepath", "%{file_path_absolute}"] }
 
 [language-server.tsgo]
 command = "tsc"
@@ -101,7 +153,8 @@ required-root-patterns = [
 ]
 
 [language-server.eslint.config]
-format = true
+# Prettier owns formatting; ESLint supplies diagnostics and autofixes.
+format = false
 onIgnoredFiles = "off"
 quiet = false
 run = "onType"
@@ -123,12 +176,10 @@ location = "separateLine"
 [language-server.eslint.config.codeAction.showDocumentation]
 enable = true
 
-# [language-server.eslint.config.codeActionOnSave]
-# enable = false
-# mode = "all"
-
-[language-server.eslint.config.experimental]
-useFlatConfig = false
+# Mitos requests source.fixAll.eslint itself. Compute all fixable problems,
+# including ones not yet present in the published diagnostics.
+[language-server.eslint.config.codeActionOnSave]
+mode = "all"
 
 [language-server.eslint.config.problems]
 shortenToSingleLine = false
