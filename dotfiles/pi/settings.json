@@ -8,7 +8,7 @@
     "openai/gpt-5.6-terra",
     "openai/gpt-6-astra"
   ],
-  "defaultThinkingLevel": "high",
+  "defaultThinkingLevel": "medium",
   "hideThinkingBlock": false,
   "editorPaddingX": 3,
   "steeringMode": "all",
