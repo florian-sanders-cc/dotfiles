@@ -42,8 +42,13 @@ let
     name = "mitos-wrapped";
     paths = [ pkgs.mitos ];
     buildInputs = [ pkgs.makeWrapper ];
+    # FIXME: Remove once Herdr fixes graphics-query reply ordering, which
+    # leaks Gi=31;OK into editor input. Disables Kitty/Sixel image previews.
+    # https://github.com/herdrdev/herdr-app/issues/533
     postBuild = ''
-      wrapProgram $out/bin/ms --prefix PATH : ${lib.makeBinPath (lspServers ++ [ yaziPicker ])}
+      wrapProgram $out/bin/ms \
+        --prefix PATH : ${lib.makeBinPath (lspServers ++ [ yaziPicker ])} \
+        --set WEZTERM_EXECUTABLE 1
     '';
   };
 in
