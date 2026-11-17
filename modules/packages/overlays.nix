@@ -36,30 +36,39 @@
       # bakes in ${herdr-core}/bin, so callPackage resolves herdr-core from `final`.
       herdr-core = final.callPackage "${inputs.herdr-pr}/pkgs/by-name/he/herdr-core/package.nix" { };
       herdr-desktop =
-        let
-          # Terminal row height as a multiple of the font's own height (Herdr: 1.0,
-          # kitty.nix: cell_height 140%). Not a Herdr setting (herdrdev/herdr-app#66
-          # was closed by tightening rows instead), so it's patched into
-          # font_cell_metrics(). Upstream's baseline term `- (height - face_height) / 2`
-          # only absorbs rounding: with a taller row it pushes glyphs down by half the
-          # extra height (text sat at the bottom of the cursor/selection). So keep that
-          # term for the font's own rounded height and add half the extra on top, which
-          # centers text and leaves 1.0 identical to upstream.
-          lineHeight = "1.4";
-        in
         (final.callPackage "${inputs.herdr-pr}/pkgs/by-name/he/herdr-desktop/package.nix" { }).overrideAttrs
-          (old: {
-            postPatch = (old.postPatch or "") + ''
-              substituteInPlace src/terminal.rs \
-                --replace-fail 'let height = face_height.round().max(1.0);' \
-                               'let face_rounded = face_height.round().max(1.0); let height = (face_height * ${lineHeight}).round().max(1.0);' \
-                --replace-fail 'let baseline_bottom = (gap * unit / 2.0 - descent * unit - (height - face_height) / 2.0).round();' \
-                               'let baseline_bottom = (gap * unit / 2.0 - descent * unit - (face_rounded - face_height) / 2.0 + (height - face_rounded) / 2.0).round();'
-            '';
-            # terminal::tests asserts Ghostty's exact row heights, and the render tests
-            # draw real frames; the unpatched package passes them in nixpkgs.
-            doCheck = false;
-          });
+          (
+            finalAttrs: old: {
+              # Ahead of the PR (0.1.15) for curly/dotted/dashed underlines (#984) and
+              # the terminal_line_height setting (#962, set in herdr.nix).
+              # Drop version/src/cargoDeps once herdr-pr packages >= 0.1.16.
+              # zigDeps is reused as is: vendor/ghostty is the same commit as 0.1.15.
+              version = "0.1.17";
+              src = final.fetchFromGitHub {
+                owner = "herdrdev";
+                repo = "herdr-app";
+                tag = "v${finalAttrs.version}";
+                fetchSubmodules = true;
+                hash = "sha256-gQSXyRU/+/KQ/RcleJw7MApKg25chSK6XkNbcOtSubo=";
+              };
+              cargoDeps = final.rustPlatform.fetchCargoVendor {
+                inherit (finalAttrs) pname version src;
+                hash = "sha256-/fXNPhHUt9WiBhVK+na+jF4yJpUrzyM+TdRRG/ELvPs=";
+              };
+              # 0.1.16 reads HERDR_TEST_TMPDIR in three of these files, so their
+              # /var/tmp replace-fail would break; tests are off below anyway.
+              postPatch =
+                builtins.replaceStrings
+                  [
+                    "src/{mod_files.rs,mods.rs,mods/lifecycle_tests.rs,mods/render_tests.rs,update_notes.rs,window.rs}"
+                  ]
+                  [ "src/{mods/lifecycle_tests.rs,update_notes.rs,window.rs}" ]
+                  (old.postPatch or "");
+              # The PR's test setup targets 0.1.15 (see postPatch above); re-enable
+              # along with dropping version/src/cargoDeps.
+              doCheck = false;
+            }
+          );
 
       # Enable VA-API hardware video encoding for WebRTC + Vulkan rendering
       # See: https://wiki.archlinux.org/title/Chromium#Hardware_video_acceleration

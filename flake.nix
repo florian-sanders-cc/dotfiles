@@ -61,6 +61,7 @@
     };
 
     # herdr-desktop 0.1.15 + herdr-core 0.1.20 from nixpkgs PR #586601 (not merged yet).
+    # herdr-desktop is bumped past the PR in overlays.nix (version/src/cargoDeps).
     # Source only: overlays.nix builds the two package.nix files with our nixpkgs.
     # Drop this input (and the overlay entries) once the PR lands in nixos-unstable.
     herdr-pr = {
