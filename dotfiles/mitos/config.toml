@@ -1,7 +1,15 @@
-theme = "kanagawa"
+theme = "catppuccin_macchiato"
 
 [editor]
 line-number = "absolute"
+# Mitos interpolates paths verbatim. Pass the picker request as an argument,
+# not as shell code, so filenames with shell metacharacters stay literal.
+shell = ["sh", "-c", '''
+case "$1" in
+    mitos-yazi:*) exec mitos-yazi "${1#mitos-yazi:}" ;;
+    *) exec sh -c "$1" ;;
+esac
+''', "mitos-shell"]
 
 [editor.cursor.shape]
 insert = "bar"
@@ -60,7 +68,7 @@ show = "never"
 A-x = "extend_to_line_bounds"
 X = ["extend_line_up", "extend_to_line_bounds"]
 # Mitos releases and restores the terminal around the Yazi chooser.
-space.e = ':open %sh_interactive{mitos-yazi}'
+space.e = ':open %sh_interactive{mitos-yazi:%{file_path_absolute}}'
 
 [keys.normal.g]
 D = ["split_vertical", "jump_view_up", "goto_definition"]
