@@ -8,10 +8,14 @@
 let
   # Merged into settings.json on activation. Not linked: the app writes that file
   # itself (zoom keys, theme picker), so a read-only store link would break it.
-  # Terminal line height isn't a Herdr setting: it's patched into the package
-  # (lineHeight in overlays.nix).
   settings = {
     font_size = 16;
+    # Row height multiplier (Herdr >= 0.1.16, default 1.0, clamped to 0.8..2);
+    # 1.4 matches kitty.nix's cell_height 140%.
+    terminal_line_height = 1.4;
+    # Terminal text weight (Herdr >= 0.1.16, default 500); bold stays at 700.
+    # 300 = Light, as in ghostty's config.
+    font_weight = 300;
   };
   settingsPatch = pkgs.writeText "herdr-app-settings.json" (builtins.toJSON settings);
 
