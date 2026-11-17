@@ -25,6 +25,8 @@ let
     vscode-eslint
     vscode-langservers-extracted
     vtsls
+    oxlint
+    oxfmt
   ];
 
   yaziPicker = pkgs.writeShellApplication {
