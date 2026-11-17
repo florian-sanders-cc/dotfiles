@@ -35,6 +35,6 @@ When the user indicates they're ready to implement (e.g. "let's go", "implement 
    PLAN_EOF
    ```
 3. Then tell the user:
-   > ✅ Plan saved. Type `/implement` to start a fresh session with this plan.
+   > ✅ Plan saved. Exit, run `pi-write`, then type `/implement` to start a fresh session with this plan.
 
 Do NOT skip to the plan. Start by exploring and asking questions about: $@
