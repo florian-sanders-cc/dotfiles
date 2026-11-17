@@ -64,6 +64,16 @@ in
     fi
   '';
 
+  # herdr-core hardcodes TERM=xterm-256color, which lacks Smulx, so TUIs (mitos,
+  # neovim) fall back to straight underlines. The renderer is libghostty, so
+  # advertise Ghostty's terminfo (undercurl, colored underlines) in Herdr panes.
+  # HC_TERMINAL_SOCKET is only set inside Herdr terminals.
+  programs.fish.interactiveShellInit = ''
+    if set -q HC_TERMINAL_SOCKET
+        set -gx TERM xterm-ghostty
+    end
+  '';
+
   xdg.configFile."herdr-app/keys.json".source = ../../dotfiles/herdr-app/keys.json;
   xdg.configFile."herdr-app/mods/scrollback-editor/mod.json".source = "${modDir}/mod.json";
   xdg.configFile."herdr-app/mods/scrollback-editor/main.js".source =
