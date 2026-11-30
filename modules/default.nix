@@ -10,5 +10,6 @@
     ./dev-env.nix
     ./security.nix
     ./secrets.nix
+    ./agent-vm
   ];
 }

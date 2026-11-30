@@ -55,6 +55,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Sandbox VM for autonomous agents (modules/agent-vm).
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     mitos = {
       url = "github:mitos-editor/mitos/75ef520732895c52d497d8c00caeb60eb354660c";
       inputs.nixpkgs.follows = "nixpkgs";
