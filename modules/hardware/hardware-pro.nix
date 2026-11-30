@@ -15,11 +15,12 @@ in
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
     ./gpu.nix
-    # ./tuxedo.nix
+    ./tuxedo.nix
   ];
 
   config = lib.mkIf (currentUser.name == specs.users.pro.name) {
     intel.enable = true;
+    tuxedo.enable = true;
     boot.kernelPackages = pkgs.linuxPackages_latest;
 
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
