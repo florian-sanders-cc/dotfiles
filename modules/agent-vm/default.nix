@@ -40,6 +40,7 @@ let
       agentsSsh
       openssh
       git
+      jq
       coreutils
       systemd
     ];

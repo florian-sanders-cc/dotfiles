@@ -187,9 +187,17 @@ in
   programs.fish = {
     enable = true;
     shellInit = tokenEnv;
+    interactiveShellInit = ''
+      fish_add_path --path --prepend --move "${home}/.local/share/mise/shims"
+    '';
   };
   environment.shellInit = tokenEnv;
   environment.shellAliases.claude-yolo = "claude --dangerously-skip-permissions";
+
+  environment.sessionVariables = {
+    EDITOR = "ms";
+    VISUAL = "ms";
+  };
 
   # Downloaded binaries (mise runtimes, playwright browsers).
   programs.nix-ld.enable = true;
@@ -231,6 +239,8 @@ in
     gh
     glab
     git
+    tuicr
+    mitos-wrapped
     neovim
     jq
     ripgrep
@@ -263,7 +273,7 @@ in
     ) vm.forwardedPorts
   );
 
-  # Agent home: config links into the read-only dotfiles shares.
+  # Agent home: config links into the read-only dotfiles shares or Nix store.
   systemd.tmpfiles.rules = [
     "d /home/.ssh-host 0700 root root -"
     # /home is mounted after users are created: own the home dir explicitly.
@@ -274,18 +284,24 @@ in
     (dir "${home}/.pi/agent/extensions")
     (dir "${home}/.claude")
     (dir "${home}/.agents")
+    (dir "${home}/.config")
+    (dir "${home}/.config/mitos")
+    (link "${home}/.config/mitos/config.toml" "${../../dotfiles/mitos/config.toml}")
+    (link "${home}/.config/mitos/languages.toml" "${../../dotfiles/mitos/languages.toml}")
     (link "${home}/.pi/agent/agents" "${dot}/pi/agents")
     (link "${home}/.pi/agent/prompts" "${dot}/pi/prompts")
     (link "${home}/.pi/agent/skills" "${dot}/pi/skills")
     (link "${home}/.pi/agent/keybindings.json" "${dot}/pi/keybindings.json")
     (link "${home}/.pi/agent/APPEND_SYSTEM.md" "${dot}/pi/APPEND_SYSTEM.md")
     (link "${home}/.pi/agent/AGENTS.md" "${dot}/agent-vm/AGENTS.md")
-    # pi writes its settings: copy a fresh one at each boot instead of linking.
+    # Pi needs a writable copy; initialize it when missing.
     "C+ ${home}/.pi/agent/settings.json - - - - ${dot}/pi/settings.json"
     "z ${home}/.pi/agent/settings.json 0644 ${user} users -"
     (link "${home}/.agents/skills" "${dot}/agents/skills")
     (link "${home}/.claude/skills" "${dot}/agents/skills")
     (link "${home}/.claude/CLAUDE.md" "${dot}/agent-vm/AGENTS.md")
   ]
-  ++ map (name: link "${home}/.pi/agent/extensions/${name}" "${dot}/pi/extensions/${name}") piExtensions;
+  ++ map (
+    name: link "${home}/.pi/agent/extensions/${name}" "${dot}/pi/extensions/${name}"
+  ) piExtensions;
 }
