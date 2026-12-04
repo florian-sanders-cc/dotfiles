@@ -32,43 +32,34 @@
 
       zed-preview = prev.callPackage ./zed-preview.nix { };
 
-      # Paired versions (see the herdr-pr input in flake.nix): the desktop package
-      # bakes in ${herdr-core}/bin, so callPackage resolves herdr-core from `final`.
-      herdr-core = final.callPackage "${inputs.herdr-pr}/pkgs/by-name/he/herdr-core/package.nix" { };
+      # Keep the nixpkgs herdr-core; only desktop needs a newer release.
       herdr-desktop =
-        (final.callPackage "${inputs.herdr-pr}/pkgs/by-name/he/herdr-desktop/package.nix" { }).overrideAttrs
-          (
+        let
+          version = "0.1.21";
+        in
+        if prev.lib.versionOlder prev.herdr-desktop.version version then
+          prev.herdr-desktop.overrideAttrs (
             finalAttrs: old: {
-              # Ahead of the PR (0.1.15) for curly/dotted/dashed underlines (#984) and
-              # the terminal_line_height setting (#962, set in herdr.nix).
-              # Drop version/src/cargoDeps once herdr-pr packages >= 0.1.16.
-              # zigDeps is reused as is: vendor/ghostty is the same commit as 0.1.15.
-              version = "0.1.17";
+              inherit version;
               src = final.fetchFromGitHub {
                 owner = "herdrdev";
                 repo = "herdr-app";
                 tag = "v${finalAttrs.version}";
                 fetchSubmodules = true;
-                hash = "sha256-gQSXyRU/+/KQ/RcleJw7MApKg25chSK6XkNbcOtSubo=";
+                hash = "sha256-u9E+FTT43D1nOgHU1htZbwM8xqe7VrI2iyqVLNSBNlc=";
               };
-              cargoDeps = final.rustPlatform.fetchCargoVendor {
-                inherit (finalAttrs) pname version src;
-                hash = "sha256-/fXNPhHUt9WiBhVK+na+jF4yJpUrzyM+TdRRG/ELvPs=";
-              };
-              # 0.1.16 reads HERDR_TEST_TMPDIR in three of these files, so their
-              # /var/tmp replace-fail would break; tests are off below anyway.
+              cargoHash = "sha256-o+FGd+1LlDLYLSI7ijxaXsqexUElvsDk0S8OSzGzXyo=";
+
+              # 0.1.21 reworded the Settings message patched by nixpkgs 0.1.20.
               postPatch =
                 builtins.replaceStrings
-                  [
-                    "src/{mod_files.rs,mods.rs,mods/lifecycle_tests.rs,mods/render_tests.rs,update_notes.rs,window.rs}"
-                  ]
-                  [ "src/{mods/lifecycle_tests.rs,update_notes.rs,window.rs}" ]
-                  (old.postPatch or "");
-              # The PR's test setup targets 0.1.15 (see postPatch above); re-enable
-              # along with dropping version/src/cargoDeps.
-              doCheck = false;
+                  [ "A build from source: it updates with git, not here." ]
+                  [ "This build updates with git." ]
+                  old.postPatch;
             }
-          );
+          )
+        else
+          prev.herdr-desktop;
 
       # Enable VA-API hardware video encoding for WebRTC + Vulkan rendering
       # See: https://wiki.archlinux.org/title/Chromium#Hardware_video_acceleration
