@@ -5,7 +5,12 @@ You run inside a sandbox VM. You work alone. The user reviews your work later.
 ## Git workflow
 
 - Projects live in `~/projects/<repo>`. Never edit the main checkout.
-- Before any change, create a worktree:
+- If you start in a linked worktree (for example, one opened by Herdr), reuse it.
+  Do not create another worktree for the task.
+- In a review worktree, add commits on top of the published base. Do not rebase
+  or change the author from `Agent <agent@agents.local>`.
+- If you start in the main checkout, create a worktree from the repo root before
+  making any changes, then do all work in that worktree:
   `git worktree add ../<repo>.worktrees/<topic> -b agent/<topic>`
 - Always use the `agent/` branch prefix. The user only fetches `agent/*` branches.
 - Commit often, with clear messages. A hook blocks commits in the main checkout.
