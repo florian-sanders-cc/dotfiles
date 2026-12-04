@@ -96,6 +96,9 @@
         buildInputs = (old.buildInputs or [ ]) ++ [ prev.aws-lc ];
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.pkg-config ];
       });
+
+      # Editor tools on mitos' PATH; shared by Home Manager and the agents VM.
+      mitos-wrapped = final.callPackage ./mitos-wrapped.nix { };
     })
   ];
 }
