@@ -81,12 +81,8 @@
         ];
       };
 
-      # mitos v0.2.1 lacks the aws-lc build inputs that upstream main added;
-      # needed since nixpkgs (26.11pre) cargo-setup-hook exports AWS_LC_SYS_USE_SYSTEM=1
-      mitos = (inputs.mitos.packages.${prev.stdenv.hostPlatform.system}.mitos).overrideAttrs (old: {
-        buildInputs = (old.buildInputs or [ ]) ++ [ prev.aws-lc ];
-        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.pkg-config ];
-      });
+      # mitos isn't in nixpkgs; expose the flake input's package as pkgs.mitos.
+      mitos = inputs.mitos.packages.${prev.stdenv.hostPlatform.system}.mitos;
 
       # Editor tools on mitos' PATH; shared by Home Manager and the agents VM.
       mitos-wrapped = final.callPackage ./mitos-wrapped.nix { };

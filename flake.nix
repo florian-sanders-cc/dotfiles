@@ -62,7 +62,7 @@
     };
 
     mitos = {
-      url = "github:mitos-editor/mitos/75ef520732895c52d497d8c00caeb60eb354660c";
+      url = "github:mitos-editor/mitos?ref=v0.3.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
