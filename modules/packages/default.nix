@@ -68,7 +68,9 @@ let
     glab
     random-labels
   ];
-  isGamingEnabled = currentUser.name == specs.users.perso-workstation.name;
+  isGamingEnabled =
+    currentUser.name == specs.users.perso-workstation.name
+    || currentUser.name == specs.users.perso.name;
 
 in
 {
