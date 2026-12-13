@@ -34,8 +34,6 @@ in
     boot.extraModulePackages = [ ];
     boot.kernelPackages = pkgs.linuxPackages_zen;
 
-    boot.initrd.systemd.enable = true;
-
     fileSystems."/" = {
       device = "/dev/disk/by-uuid/fcff2378-0e13-4d6a-8682-c24e72cccfc9";
       fsType = "ext4";
