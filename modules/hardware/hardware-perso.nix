@@ -15,11 +15,12 @@ in
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
     ./gpu.nix
-    # ./tuxedo.nix
+    ./tuxedo.nix
   ];
 
   config = lib.mkIf (currentUser.name == specs.users.perso.name) {
     intel.enable = true;
+    tuxedo.enable = true;
     nvidia = {
       enable = false;
       prime = {
