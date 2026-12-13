@@ -7,7 +7,7 @@
 {
   nixpkgs.overlays = [
     (final: prev: {
-      neovim-nightly = inputs.neovim-nightly-overlay.packages.${prev.stdenv.hostPlatform.system}.default;
+      # neovim-nightly = inputs.neovim-nightly-overlay.packages.${prev.stdenv.hostPlatform.system}.default;
 
       tuxedo-control-center = prev.callPackage ./tuxedo-control-center.nix { };
 
