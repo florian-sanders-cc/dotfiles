@@ -12,10 +12,10 @@
     perso = {
       name = "flo-perso";
       email = "sanders.florian@gmail.com";
-      signingKey = "C2A263F2131110D9";
+      signingKey = "253BE0DE8C9F7C25";
       homeDirectory = "/home/flo-perso";
-      gpgAuthKeygrip = "D502513E4CA32CEAC0330DA6EB7E4167AD59A624";
-      gpgSignKeygrip = "503721A138EF6C5297834C31A1D7F65BE2EC1456";
+      gpgAuthKeygrip = "CB68A560E819F7E4C586405463C850847A88B84F";
+      gpgSignKeygrip = "1FE7F89C6883C4CAC9FF414D5A2952E2EFF984EA";
     };
     perso-workstation = {
       name = "flo-perso-workstation";
